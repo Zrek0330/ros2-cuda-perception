@@ -1,0 +1,15 @@
+perception_node:
+  ros__parameters:
+    # 模型 (ONNX)。TensorRT 後端會自動建置並快取 engine。
+    model_path: "models/yolo11n.onnx"
+    # 輸入影像 topic。開發期可用影片檔發布到這個 topic 以利重現 benchmark。
+    input_topic: "/camera/image_raw"
+    # 推論後端: tensorrt | onnxruntime_cpu | hailo (後兩者為第二階段)
+    backend: "tensorrt"
+    # 精度: fp32 | fp16 | int8
+    precision: "fp16"
+    # 前處理輸入尺寸
+    input_width: 640
+    input_height: 640
+    # 延遲統計輸出間隔 (秒)
+    stats_interval_sec: 5.0

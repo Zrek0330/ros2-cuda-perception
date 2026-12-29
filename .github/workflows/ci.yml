@@ -1,0 +1,12 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python 語法檢查
+        run: python3 -m py_compile $(find . -name '*.py')
+      - name: Shell 腳本語法檢查
+        run: for f in scripts/*.sh; do bash -n "$f"; done
+  # TODO 第二階段: 在有 GPU 的 runner 或 self-hosted runner 上跑 benchmark 回歸測試

@@ -1,0 +1,24 @@
+services:
+  perception:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # GPU 傳遞 (需要 NVIDIA Container Toolkit；WSL2 上 Docker Desktop 內建支援)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - ../ros2_ws:/workspace/ros2_ws
+      - ../cuda_kernels:/workspace/cuda_kernels
+      - ../results:/workspace/results
+    stdin_open: true
+    tty: true
+    # WSL2 注意: 若需與 host 的 ROS 2 node 通訊，再評估 network_mode: host
+    # (Windows/Mac 的 Docker Desktop 不支援 host 網路模式)

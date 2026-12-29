@@ -1,0 +1,10 @@
+build/
+install/
+log/
+__pycache__/
+*.engine
+*.onnx
+*.pt
+results/*.csv
+!results/.gitkeep
+.vscode/
