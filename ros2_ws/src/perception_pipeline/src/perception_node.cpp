@@ -21,6 +21,9 @@ class PerceptionNode : public rclcpp::Node {
     input_topic_ = declare_parameter<std::string>("input_topic", "/camera/image_raw");
     backend_name_ = declare_parameter<std::string>("backend", "tensorrt");
     precision_ = declare_parameter<std::string>("precision", "fp16");
+    input_width_ = declare_parameter<int>("input_width", 640);
+    input_height_ = declare_parameter<int>("input_height", 640);
+    stats_interval_sec_ = declare_parameter<double>("stats_interval_sec", 5.0);
 
     sub_ = create_subscription<sensor_msgs::msg::Image>(
         input_topic_, rclcpp::SensorDataQoS(),
@@ -54,6 +57,8 @@ class PerceptionNode : public rclcpp::Node {
   }
 
   std::string model_path_, input_topic_, backend_name_, precision_;
+  int input_width_, input_height_;
+  double stats_interval_sec_;
   rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_;
   rclcpp::Publisher<vision_msgs::msg::Detection2DArray>::SharedPtr pub_;
 };

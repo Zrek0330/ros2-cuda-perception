@@ -1,7 +1,7 @@
 // Milestone 0 benchmark: image preprocessing, CPU vs CUDA.
-// Task: nearest-neighbour resize 1920x1080 BGR uint8 -> 640x640 RGB float32, normalized to [0,1].
+// Task: nearest-neighbour resize 1920x1080 BGR uint8 (HWC) -> 640x640 RGB float32 (CHW, TensorRT layout), normalized to [0,1].
 // This is exactly the preprocessing step a YOLO-style pipeline needs before inference.
-// Build: nvcc -O3 -std=c++17 src/preprocess_bench.cu -o preprocess_bench
+// Build: nvcc -O3 -std=c++17 cuda_kernels/preprocess_bench.cu -o preprocess_bench
 // Run:   ./preprocess_bench [iterations]
 #include <cstdio>
 #include <cstdlib>
@@ -20,9 +20,11 @@ void preprocess_cpu(const unsigned char* src, float* dst) {
     int sy = y * SRC_H / DST_H;
     for (int x = 0; x < DST_W; ++x) {
       int sx = x * SRC_W / DST_W;
-      const unsigned char* p = src + (sy * SRC_W + sx) * 3;  // BGR
-      float* q = dst + (y * DST_W + x) * 3;                    // RGB
-      q[0] = p[2] / 255.0f; q[1] = p[1] / 255.0f; q[2] = p[0] / 255.0f;
+      const unsigned char* p = src + (sy * SRC_W + sx) * 3;  // BGR, HWC
+      const int plane = DST_W * DST_H;                        // RGB, CHW
+      dst[0 * plane + y * DST_W + x] = p[2] / 255.0f;
+      dst[1 * plane + y * DST_W + x] = p[1] / 255.0f;
+      dst[2 * plane + y * DST_W + x] = p[0] / 255.0f;
     }
   }
 }
@@ -32,9 +34,11 @@ __global__ void preprocess_kernel(const unsigned char* src, float* dst) {
   int y = blockIdx.y * blockDim.y + threadIdx.y;
   if (x >= DST_W || y >= DST_H) return;
   int sx = x * SRC_W / DST_W, sy = y * SRC_H / DST_H;
-  const unsigned char* p = src + (sy * SRC_W + sx) * 3;
-  float* q = dst + (y * DST_W + x) * 3;
-  q[0] = p[2] / 255.0f; q[1] = p[1] / 255.0f; q[2] = p[0] / 255.0f;
+  const unsigned char* p = src + (sy * SRC_W + sx) * 3;  // BGR, HWC
+  const int plane = DST_W * DST_H;                        // RGB, CHW
+  dst[0 * plane + y * DST_W + x] = p[2] / 255.0f;
+  dst[1 * plane + y * DST_W + x] = p[1] / 255.0f;
+  dst[2 * plane + y * DST_W + x] = p[0] / 255.0f;
 }
 
 int main(int argc, char** argv) {
