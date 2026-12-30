@@ -45,14 +45,14 @@ nvcc -O3 -o /tmp/preprocess_bench cuda_kernels/preprocess_bench.cu && /tmp/prepr
 
 | 項目 | 時間 | FPS |
 | --- | --- | --- |
-| CPU 前處理 | 0.798 ms | 1,253 |
-| CUDA kernel（僅運算） | 0.027 ms | 36,702 |
-| CUDA 端到端（含 CPU↔GPU 來回拷貝） | 1.195 ms | 837 |
+| CPU 前處理 | 1.19 ms | 837 |
+| CUDA kernel（僅運算） | 0.011–0.016 ms | 61,000–92,000 |
+| CUDA 端到端（含 CPU↔GPU 來回拷貝） | 1.16 ms | 860 |
 
 量測環境：RTX 4060 Laptop GPU (8GB) / 驅動 610.59 / CUDA 12.9（Docker）/ WSL2 Ubuntu 24.04
 
-發現：kernel 本身比 CPU 快約 29 倍，但資料拷貝開銷約 1.16 ms（有效頻寬約 9.6 GB/s），
-端到端反而比 CPU 慢。資料搬移才是瓶頸，後續以 pinned memory 與
+發現：kernel 本身比 CPU 快約 75–108 倍，但資料拷貝開銷約 1.16 ms（有效頻寬約 9.6 GB/s），
+端到端只與 CPU 打平。資料搬移才是瓶頸，後續以 pinned memory 與
 「前處理結果留在 GPU、直接餵推論」優化，避免把結果拷回 CPU。
 
 ## 兩階段路線圖
