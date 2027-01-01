@@ -10,6 +10,7 @@
 #include <vector>
 #include <cuda_runtime.h>
 
+// CUDA 錯誤檢查：若 API 回傳非 cudaSuccess，印出錯誤訊息與檔名行號後強制結束
 #define CHECK(x) do { cudaError_t e = (x); if (e != cudaSuccess) { \
   fprintf(stderr, "CUDA error %s at %s:%d\n", cudaGetErrorString(e), __FILE__, __LINE__); exit(1); } } while (0)
 
@@ -39,7 +40,8 @@ __global__ void preprocess_kernel(const unsigned char* src, float* dst) {
   dst[0 * plane + y * DST_W + x] = p[2] / 255.0f;
   dst[1 * plane + y * DST_W + x] = p[1] / 255.0f;
   dst[2 * plane + y * DST_W + x] = p[0] / 255.0f;
-}
+}// BGR(HWC) -> RGB(CHW): p[2]->R(plane 0), p[1]->G(plane 1), p[0]->B(plane 2); c*plane+y*W+x 利於 GPU coalescing
+
 
 int main(int argc, char** argv) {
   int iters = argc > 1 ? atoi(argv[1]) : 200;
