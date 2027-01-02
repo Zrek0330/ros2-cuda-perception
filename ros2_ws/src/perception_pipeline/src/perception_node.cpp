@@ -26,7 +26,7 @@ class PerceptionNode : public rclcpp::Node {
     stats_interval_sec_ = declare_parameter<double>("stats_interval_sec", 5.0);
 
     sub_ = create_subscription<sensor_msgs::msg::Image>(
-        input_topic_, rclcpp::SensorDataQoS(),
+        input_topic_, rclcpp::QoS(1).reliable(),
         [this](const sensor_msgs::msg::Image::SharedPtr msg) { onImage(msg); });
 
     pub_ = create_publisher<vision_msgs::msg::Detection2DArray>(
