@@ -1,4 +1,4 @@
----
+
 perception_node:
   ros__parameters:
     # 從模型ONNX載入一個 YOLO11n 偵測模型。TensorRT 後端會自動建置並快取 engine。
@@ -14,4 +14,4 @@ perception_node:
     input_height: 640
     # 延遲統計輸出間隔 (秒)
     stats_interval_sec: 5.0
-    ...
+
